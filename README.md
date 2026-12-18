@@ -27,7 +27,7 @@ flowchart LR
     A --> G[Guardrails + tracing]
 ```
 
-The RAG layer (ingestion and retrieval) is built and tested. The agent, MCP server, evaluation and guardrails are the next milestones; see [Status](#status).
+The RAG layer (ingestion and retrieval) and the MCP server are built and tested. The agent, evaluation and guardrails are the next milestones; see [Status](#status).
 
 ## Status
 
@@ -36,19 +36,18 @@ The RAG layer (ingestion and retrieval) is built and tested. The agent, MCP serv
 - [x] RAG retrieval: semantic search over the index, ranked results with distance scores
 - [x] Tests: pytest suite for ingestion and retrieval (happy path, error path, output contract)
 - [x] CI: GitHub Actions runs ruff lint, format check and pytest on every push
-- [ ] MCP server exposing retrieval as a tool (in progress)
-- [ ] LangGraph agent
+- [x] MCP server: `search_filings` tool over the retrieval layer, tested through an in-memory MCP client
+- [ ] LangGraph agent (next)
 - [ ] Evaluation set and scoring
 - [ ] Guardrails
 - [ ] Observability: tracing and cost
 
 ## Roadmap
 
-1. **MCP server:** expose retrieval as a `search_filings` tool, tested through an in-memory MCP client.
-2. **LangGraph agent:** a local LLM (Ollama) that calls the MCP tool and answers with citations.
-3. **Evaluation:** a ground-truth question set, scored on retrieval hit rate, numeric accuracy and LLM-as-judge groundedness.
-4. **Guardrails and observability:** PII and hallucination checks, Langfuse tracing with token and cost tracking.
-5. **API and packaging:** FastAPI endpoint, Docker Compose, real 10-K ingestion from SEC EDGAR.
+1. **LangGraph agent:** a local LLM (Ollama) that calls the MCP tool and answers with citations.
+2. **Evaluation:** a ground-truth question set, scored on retrieval hit rate, numeric accuracy and LLM-as-judge groundedness.
+3. **Guardrails and observability:** PII and hallucination checks, Langfuse tracing with token and cost tracking.
+4. **API and packaging:** FastAPI endpoint, Docker Compose, real 10-K ingestion from SEC EDGAR.
 
 ## Quickstart
 
@@ -77,7 +76,7 @@ The first run downloads the `all-MiniLM-L6-v2` embedding model (about 90 MB) fro
 ```
 src/agentic_finance_research/
 ├── rag/            # ingestion.py (load, chunk, embed, index) and retrieval.py (search)
-├── mcp_server/     # MCP tools (in progress)
+├── mcp_server/     # server.py: MCP server exposing the search_filings tool
 ├── agent/          # LangGraph agent (planned)
 ├── eval/           # evaluation harness (planned)
 ├── guardrails/     # PII and hallucination checks (planned)
@@ -94,10 +93,11 @@ data/raw/           # sample 10-K excerpt used for development and tests
 - **sentence-transformers** with `all-MiniLM-L6-v2` for embeddings (384 dimensions, runs locally)
 - **FAISS** (`IndexFlatL2`) as the vector index
 - **LangChain text splitters** (`RecursiveCharacterTextSplitter`) for chunking
+- **MCP Python SDK** (v2, `MCPServer`) for the tool server, over stdio
 - **pytest** for tests, **ruff** for linting and formatting
 - **GitHub Actions** for CI
 
-Planned components (MCP, LangGraph, Ollama, Langfuse, FastAPI) are listed in the [Roadmap](#roadmap).
+Planned components (LangGraph, Ollama, Langfuse, FastAPI) are listed in the [Roadmap](#roadmap).
 
 ## License
 
