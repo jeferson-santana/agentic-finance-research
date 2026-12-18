@@ -27,7 +27,7 @@ flowchart LR
     A --> G[Guardrails + tracing]
 ```
 
-The RAG layer (ingestion and retrieval) and the MCP server are built and tested. The agent, evaluation and guardrails are the next milestones; see [Status](#status).
+The RAG layer (ingestion and retrieval) and the MCP server are built and tested. Structured extraction, the agent, evaluation and guardrails are the next milestones; see [Status](#status).
 
 ## Status
 
@@ -37,17 +37,19 @@ The RAG layer (ingestion and retrieval) and the MCP server are built and tested.
 - [x] Tests: pytest suite for ingestion and retrieval (happy path, error path, output contract)
 - [x] CI: GitHub Actions runs ruff lint, format check and pytest on every push
 - [x] MCP server: `search_filings` tool over the retrieval layer, tested through an in-memory MCP client
-- [ ] LangGraph agent (next)
+- [ ] Structured extraction: LLM fills a validated JSON schema (Pydantic) with key financial figures and their sources (next)
+- [ ] LangGraph agent
 - [ ] Evaluation set and scoring
 - [ ] Guardrails
 - [ ] Observability: tracing and cost
 
 ## Roadmap
 
-1. **LangGraph agent:** a local LLM (Ollama) that calls the MCP tool and answers with citations.
-2. **Evaluation:** a ground-truth question set, scored on retrieval hit rate, numeric accuracy and LLM-as-judge groundedness.
-3. **Guardrails and observability:** PII and hallucination checks, Langfuse tracing with token and cost tracking.
-4. **API and packaging:** FastAPI endpoint, Docker Compose, real 10-K ingestion from SEC EDGAR.
+1. **Structured extraction:** a local LLM (Ollama) reads retrieved passages and fills a Pydantic schema with key figures (revenue, net income, debt), each linked to its source chunk.
+2. **LangGraph agent:** decides when to search the text and when to extract figures, and answers with citations.
+3. **Evaluation:** a ground-truth question set, scored on retrieval hit rate, extraction accuracy against the SEC's official XBRL figures, and LLM-as-judge groundedness.
+4. **Guardrails and observability:** PII and hallucination checks, Langfuse tracing with token and cost tracking.
+5. **API and packaging:** FastAPI endpoint, Docker Compose, real 10-K ingestion from SEC EDGAR.
 
 ## Quickstart
 
