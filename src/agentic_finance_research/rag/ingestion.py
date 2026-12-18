@@ -1,11 +1,14 @@
 """Document ingestion pipeline - load, chunk, embed, and store in FAISS."""
 
+import logging
 from pathlib import Path
 
 import faiss
 import numpy as np
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
 
 # --- Configuration ---
 CHUNK_SIZE = 512
@@ -49,25 +52,24 @@ def build_index(embeddings: np.ndarray) -> faiss.IndexFlatL2:
 
 def ingest(file_path: str) -> tuple[faiss.IndexFlatL2, list[str]]:
     """Run the full ingestion pipeline: load -> chunk -> embed -> index."""
-    print(f"Loading document: {file_path}")
+    logger.info("Loading document: %s", file_path)
     text = load_document(file_path)
-    print(f"Document loaded: {len(text)} characters")
+    logger.info("Document loaded: %d characters", len(text))
 
-    print("Chunking text...")
     chunks = chunk_text(text)
-    print(f"Created {len(chunks)} chunks")
+    logger.info("Created %d chunks", len(chunks))
 
-    print("Creating embeddings...")
     embeddings = create_embeddings(chunks)
-    print(f"Embeddings shape: {embeddings.shape}")
+    logger.info("Embeddings shape: %s", embeddings.shape)
 
-    print("Building FAISS index...")
     index = build_index(embeddings)
-    print(f"Index built: {index.ntotal} vectors")
+    logger.info("Index built: %d vectors", index.ntotal)
 
     return index, chunks
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING, force=True)
+    logger.setLevel(logging.INFO)
     index, chunks = ingest("data/raw/sample_10k.txt")
     print(f"\nDone! {len(chunks)} chunks indexed and ready for search.")
